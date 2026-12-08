@@ -1,4 +1,5 @@
-﻿import { notFound } from 'next/navigation'
+﻿import { cache } from 'react'
+import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { getMLSAdapter } from '@/lib/mls/adapter'
 import PropertyDetailView from '@/components/property/PropertyDetailView'
@@ -11,10 +12,12 @@ interface Props {
   params: Promise<{ id: string }>
 }
 
+// One MLS call per page view: the title (generateMetadata) and the page share it.
+const loadListing = cache((id: string) => getMLSAdapter().getListing(id))
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
-  const adapter = getMLSAdapter()
-  const property = await adapter.getListing(id)
+  const property = await loadListing(id)
   if (!property) return { title: 'Property Not Found' }
 
   const title = `${property.title} — $${property.price.toLocaleString()}`
@@ -42,8 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PropertyDetailPage({ params }: Props) {
   const { id } = await params
-  const adapter = getMLSAdapter()
-  const property = await adapter.getListing(id)
+  const property = await loadListing(id)
   if (!property) notFound()
 
   let initialSaved = false

@@ -49,7 +49,12 @@ async function reso<T>(path: string, params: Record<string, string> = {}, useVow
           'OData-Version': '4.0',
         },
         signal: AbortSignal.timeout(60_000),
-        next: { revalidate: 300 },
+        // Not into Next's data cache: it is written to disk (.next/cache/fetch-cache)
+        // and never pruned, and every listing/search is a different URL, so it grew
+        // to 18 GB, filled the server disk and stopped Postgres (2026-12-08).
+        // Search and lists read our DB (synced every 10 min); live calls are a listing's
+        // detail page, rooms and the AI chat.
+        cache: 'no-store',
       })
 
       if (!res.ok) {

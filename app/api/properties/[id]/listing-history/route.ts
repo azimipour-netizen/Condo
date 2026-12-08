@@ -16,7 +16,8 @@ async function reso<T>(path: string, params: Record<string, string>, useVow = fa
       'OData-MaxVersion': '4.0',
       'OData-Version': '4.0',
     },
-    next: { revalidate: 3600 },
+    // No Next data cache: it lives on disk and is never pruned (see lib/mls/adapters/proptx.ts).
+    cache: 'no-store',
   })
   if (!res.ok) throw new Error(`AMPRE ${res.status}`)
   return res.json() as Promise<T>
